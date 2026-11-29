@@ -30,7 +30,7 @@ final class KoreanCommandArguments {
             int start = reader.getCursor();
             while (reader.canRead() && !Character.isWhitespace(reader.peek())) reader.skip();
             if (start == reader.getCursor()) {
-                throw new SimpleCommandExceptionType(new LiteralMessage("값을 입력하세요.")).createWithContext(reader);
+                throw new SimpleCommandExceptionType(new LiteralMessage("값을 입력하십시오.")).createWithContext(reader);
             }
             return reader.getString().substring(start, reader.getCursor());
             }
@@ -51,7 +51,7 @@ final class KoreanCommandArguments {
                 if (value.equals("활성") || value.equals("true")) return true;
                 if (value.equals("비활성") || value.equals("false")) return false;
                 reader.setCursor(start);
-                throw new SimpleCommandExceptionType(new LiteralMessage("활성 또는 비활성을 입력하세요.")).createWithContext(reader);
+                throw new SimpleCommandExceptionType(new LiteralMessage("활성 또는 비활성을 입력하십시오.")).createWithContext(reader);
             }
 
             @Override

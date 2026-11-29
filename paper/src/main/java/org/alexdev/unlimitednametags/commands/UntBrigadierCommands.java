@@ -368,7 +368,7 @@ public final class UntBrigadierCommands {
                         .executes(ctx -> {
                             if (!(ctx.getSource().getSender() instanceof Player p)) {
                                 msg(plugin, ctx.getSource().getSender(),
-                                        "<red>플레이어만 사용하거나 /네임태그 설정 조회 [플레이어]를 입력하세요.</red>");
+                                        "<red>플레이어만 사용하거나 /네임태그 설정 조회 [플레이어]를 입력하십시오.</red>");
                                 return 0;
                             }
                             sendPreferenceLines(plugin, ctx.getSource().getSender(),
@@ -477,7 +477,7 @@ public final class UntBrigadierCommands {
     private static int execSeeOthersSelf(@NotNull UnlimitedNameTags plugin, @NotNull CommandSender sender,
             boolean seeOthers) {
         if (!(sender instanceof Player p)) {
-            msg(plugin, sender, "<red>플레이어만 사용하거나 권한이 있는 대상 플레이어를 지정하세요.</red>");
+            msg(plugin, sender, "<red>플레이어만 사용하거나 권한이 있는 대상 플레이어를 지정하십시오.</red>");
             return 0;
         }
         return applySeeOthers(plugin, sender, p, seeOthers);
@@ -500,7 +500,7 @@ public final class UntBrigadierCommands {
     private static int execShowOwnSelf(@NotNull UnlimitedNameTags plugin, @NotNull CommandSender sender,
             boolean show) {
         if (!(sender instanceof Player p)) {
-            msg(plugin, sender, "<red>플레이어만 사용하거나 권한이 있는 대상 플레이어를 지정하세요.</red>");
+            msg(plugin, sender, "<red>플레이어만 사용하거나 권한이 있는 대상 플레이어를 지정하십시오.</red>");
             return 0;
         }
         plugin.getNametagManager().setShowingOwnNametagToSelf(p, show);
@@ -512,7 +512,7 @@ public final class UntBrigadierCommands {
     private static int execShowOthersSelf(@NotNull UnlimitedNameTags plugin, @NotNull CommandSender sender,
             boolean show) {
         if (!(sender instanceof Player p)) {
-            msg(plugin, sender, "<red>플레이어만 사용하거나 권한이 있는 대상 플레이어를 지정하세요.</red>");
+            msg(plugin, sender, "<red>플레이어만 사용하거나 권한이 있는 대상 플레이어를 지정하십시오.</red>");
             return 0;
         }
         plugin.getNametagManager().setShowingOwnNametagToOthers(p, show);
@@ -557,7 +557,7 @@ public final class UntBrigadierCommands {
                                             final String color = StringArgumentType.getString(ctx, "color").trim();
                                             if (!ColorStrings.isValid(color)) {
                                                 msg(plugin, ctx.getSource().getSender(),
-                                                        "<red>잘못된 색상입니다. #RRGGBB 또는 R,G,B를 입력하세요.</red>");
+                                                        "<red>잘못된 색상입니다. #RRGGBB 또는 R,G,B를 입력하십시오.</red>");
                                                 return 0;
                                             }
                                             plugin.getNametagManager().setDisplayGroupGlow(
@@ -593,7 +593,7 @@ public final class UntBrigadierCommands {
                         .executes(ctx -> {
                             if (!(ctx.getSource().getSender() instanceof Player self)) {
                                 msg(plugin, ctx.getSource().getSender(),
-                                        "<red>플레이어만 사용하거나 /네임태그 발광 조회 [플레이어]를 입력하세요.</red>");
+                                        "<red>플레이어만 사용하거나 /네임태그 발광 조회 [플레이어]를 입력하십시오.</red>");
                                 return 0;
                             }
                             sendGlowLines(plugin, ctx.getSource().getSender(), self);
@@ -743,7 +743,7 @@ public final class UntBrigadierCommands {
             }
             if (messageOnMissingSelf) {
                 msg(plugin, ctx.getSource().getSender(),
-                        "<red>플레이어만 사용하거나 대상 플레이어를 지정하세요.</red>");
+                        "<red>플레이어만 사용하거나 대상 플레이어를 지정하십시오.</red>");
             }
             return null;
         }
@@ -775,7 +775,7 @@ public final class UntBrigadierCommands {
         if (sender instanceof Player player) {
             return player;
         }
-        msg(plugin, sender, "<red>플레이어만 사용하거나 대상 플레이어를 지정하세요.</red>");
+        msg(plugin, sender, "<red>플레이어만 사용하거나 대상 플레이어를 지정하십시오.</red>");
         return null;
     }
 
@@ -914,7 +914,7 @@ public final class UntBrigadierCommands {
         for (int i = 0; i < tokens.length; i++) {
             if (tokens[i].equalsIgnoreCase("간격")) {
                 if (i + 1 >= tokens.length) {
-                    msg(plugin, ctx.getSource().getSender(), "<red>간격 뒤에 숫자를 입력하세요.</red>");
+                    msg(plugin, ctx.getSource().getSender(), "<red>간격 뒤에 숫자를 입력하십시오.</red>");
                     return 0;
                 }
                 try {
