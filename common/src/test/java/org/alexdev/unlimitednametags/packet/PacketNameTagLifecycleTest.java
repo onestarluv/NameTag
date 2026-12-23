@@ -1,11 +1,20 @@
 package org.alexdev.unlimitednametags.packet;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.PacketEventsAPI;
+import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.protocol.player.User;
+import com.github.retrooper.packetevents.settings.PacketEventsSettings;
+import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
+import me.tofaa.entitylib.meta.Metadata;
 import me.tofaa.entitylib.meta.display.AbstractDisplayMeta;
+import me.tofaa.entitylib.meta.display.TextDisplayMeta;
 import me.tofaa.entitylib.wrapper.WrapperEntity;
 import org.alexdev.unlimitednametags.config.Settings;
 import org.alexdev.unlimitednametags.platform.*;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 import java.util.*;
 import java.util.function.Function;
@@ -108,4 +117,57 @@ class PacketNameTagLifecycleTest {
         assertTrue(row.getPerPlayerEntity().getEntities().isEmpty());
     }
 
+    @Test void healthBarKeepsRowMountedAndRestoresItAfterwards() {
+        WrapperEntity wrapper = allocated(true, true);
+        mockPacketEvents();
+        TextDisplayMeta meta = new TextDisplayMeta(1, new Metadata(1));
+        meta.setViewRange(0.75f);
+        MetadataFlushHelper.clearPending(meta.getMetadata());
+        when(wrapper.getEntityMeta()).thenReturn(meta);
+        User user = mock(User.class);
+        when(user.getUUID()).thenReturn(viewer);
+        when(platform.resolveUser(viewer)).thenReturn(user);
+        when(platform.isHealthBarVisible(viewer)).thenReturn(true);
+
+        row.hideForHealthBar(viewer);
+        row.hideForHealthBar(viewer);
+
+        // Still riding the owner: the client would draw the vanilla name otherwise.
+        assertTrue(row.canViewerSee(viewer));
+        verify(wrapper, never()).removeViewer(viewer);
+        verify(wrapper, never()).remove();
+        var sent = ArgumentCaptor.forClass(PacketWrapper.class);
+        verify(wrapper, times(1)).sendPacketToViewers(sent.capture());
+        var data = ((WrapperPlayServerEntityMetadata) sent.getValue()).getEntityMetadata();
+        assertEquals(1, data.size());
+        assertEquals(17, data.getFirst().getIndex());
+        assertEquals(0f, data.getFirst().getValue());
+        assertEquals(0.75f, meta.getViewRange());
+
+        // Nothing may redraw the row while the bar is up.
+        row.restoreEndedHealthBars();
+        assertFalse(row.flushViewerMetadata(viewer, true));
+        row.flushAllViewers(true);
+        verify(wrapper, never()).refresh();
+
+        when(platform.isHealthBarVisible(viewer)).thenReturn(false);
+        row.restoreEndedHealthBars();
+        row.restoreEndedHealthBars();
+        verify(wrapper, times(1)).refresh();
+    }
+
+    private static void mockPacketEvents() {
+        PacketEventsAPI<?> api = mock(PacketEventsAPI.class, RETURNS_DEEP_STUBS);
+        when(api.getSettings()).thenReturn(new PacketEventsSettings());
+        when(api.getServerManager().getVersion()).thenReturn(ServerVersion.getLatest());
+        PacketEvents.setAPI(api);
+    }
+
+    @Test void releasedViewerIsNoLongerHiddenByHealthBar() {
+        allocated(true, true);
+        row.hideForHealthBar(viewer);
+        assertTrue(row.getHealthBarHidden().contains(viewer));
+        row.hideFromViewer(viewer);
+        assertTrue(row.getHealthBarHidden().isEmpty());
+    }
 }

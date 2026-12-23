@@ -1,5 +1,8 @@
 package org.alexdev.unlimitednametags.packet;
 
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
+import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
+import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.util.Quaternion4f;
 import com.github.retrooper.packetevents.util.Vector3f;
 import com.github.retrooper.packetevents.protocol.player.User;
@@ -46,6 +49,11 @@ public abstract class PacketNameTag implements AnimationPoseTarget, NametagPasse
     private final UUID entityIdUuid;
     private final Set<UUID> blocked;
     private final Set<UUID> forceRefreshViewers;
+    /** Display entity metadata index of view_range (1.20.2+). */
+    private static final int VIEW_RANGE_INDEX = 17;
+
+    /** Viewers whose row stays mounted but is not drawn while they see the owner's health bar. */
+    private final Set<UUID> healthBarHidden = Sets.newConcurrentHashSet();
     private long lastUpdate;
     @Setter
     private boolean visible;
@@ -453,7 +461,7 @@ public abstract class PacketNameTag implements AnimationPoseTarget, NametagPasse
      * @return {@code true} if a packet was sent
      */
     public synchronized boolean flushViewerMetadata(@NotNull final UUID viewerId, final boolean force) {
-        if (removed || blocked.contains(viewerId) || platform.isHealthBarVisible(viewerId)) {
+        if (removed || blocked.contains(viewerId) || healthBarHidden.contains(viewerId)) {
             return false;
         }
 
@@ -484,7 +492,7 @@ public abstract class PacketNameTag implements AnimationPoseTarget, NametagPasse
 
     public synchronized void flushAllViewers(final boolean force) {
         perPlayerEntity.getEntities().forEach((viewerId, entity) -> {
-            if (entity == null || blocked.contains(viewerId)) {
+            if (entity == null || blocked.contains(viewerId) || healthBarHidden.contains(viewerId)) {
                 return;
             }
             final boolean effectiveForce = force || forceRefreshViewers.contains(viewerId);
@@ -756,6 +764,21 @@ public abstract class PacketNameTag implements AnimationPoseTarget, NametagPasse
             }
         }
 
+        final boolean hiddenByHealthBar = platform.isHealthBarVisible(viewerId);
+        if (hiddenByHealthBar) {
+            // Spawn it already invisible, but still mount it: see hideForHealthBar.
+            healthBarHidden.add(viewerId);
+            final Float viewRange = swapViewRange(viewerId, 0f);
+            attachViewer(viewerId);
+            if (viewRange != null) {
+                swapViewRange(viewerId, viewRange);
+            }
+        } else {
+            attachViewer(viewerId);
+        }
+    }
+
+    private void attachViewer(@NotNull UUID viewerId) {
         spawnViewer(viewerId);
 
         if (viewerId.equals(ownerId) && platform.isEffectiveShowOwnNametag(ownerId)) {
@@ -792,9 +815,6 @@ public abstract class PacketNameTag implements AnimationPoseTarget, NametagPasse
 
     @NotNull
     private String showBlockReason(@NotNull UUID viewerId) {
-        if (platform.isHealthBarVisible(viewerId)) {
-            return "viewer is seeing a health bar for this owner";
-        }
         if (blocked.contains(viewerId)) {
             return "viewer is blocked for this nametag";
         }
@@ -880,8 +900,46 @@ public abstract class PacketNameTag implements AnimationPoseTarget, NametagPasse
         releaseViewer(viewerId);
     }
 
+    /**
+     * Stops drawing this row for one viewer while keeping it mounted. The client only hides the vanilla
+     * player name while something rides the player, so despawning the row would reveal that name.
+     */
+    public synchronized void hideForHealthBar(@NotNull UUID viewerId) {
+        if (!canViewerSee(viewerId) || !healthBarHidden.add(viewerId)) {
+            return;
+        }
+        final WrapperEntity entity = perPlayerEntity.getEntities().get(viewerId);
+        // Sent directly: EntityLib does not record pending changes for entities it has not registered.
+        // The stored range is untouched and goes out with the full resync in restoreEndedHealthBars.
+        entity.sendPacketToViewers(new WrapperPlayServerEntityMetadata(entity.getEntityId(),
+                List.of(new EntityData<>(VIEW_RANGE_INDEX, EntityDataTypes.FLOAT, 0f))));
+    }
+
+    /** Draws rows hidden by {@link #hideForHealthBar} again once the bar is gone, with changes skipped meanwhile. */
+    public synchronized void restoreEndedHealthBars() {
+        for (final UUID viewerId : healthBarHidden) {
+            if (!platform.isHealthBarVisible(viewerId)) {
+                healthBarHidden.remove(viewerId);
+                flushViewerMetadata(viewerId, true);
+            }
+        }
+    }
+
+    /** Sets the view range kept for one viewer and returns the previous value; nothing is sent. */
+    @Nullable
+    private Float swapViewRange(@NotNull UUID viewerId, float range) {
+        final WrapperEntity entity = perPlayerEntity.getEntities().get(viewerId);
+        if (entity == null || !(entity.getEntityMeta() instanceof AbstractDisplayMeta meta)) {
+            return null;
+        }
+        final float previous = meta.getViewRange();
+        meta.setViewRange(range);
+        return previous;
+    }
+
     private void releaseViewer(@NotNull UUID viewerId) {
         forceRefreshViewers.remove(viewerId);
+        healthBarHidden.remove(viewerId);
         final WrapperEntity entity = perPlayerEntity.getEntities().get(viewerId);
         if (entity != null) {
             // Destroy before forgetting, including blocked and temporarily unresolved users.
@@ -929,9 +987,6 @@ public abstract class PacketNameTag implements AnimationPoseTarget, NametagPasse
             return;
         }
         this.visible = true;
-        if (platform.isHealthBarVisible(viewerId)) {
-            return;
-        }
         final User user = platform.resolveUser(viewerId);
         if (user == null) {
             return;
@@ -951,6 +1006,7 @@ public abstract class PacketNameTag implements AnimationPoseTarget, NametagPasse
     public synchronized void remove() {
         removed = true;
         forceRefreshViewers.clear();
+        healthBarHidden.clear();
         final TextNametagSupport tn = textNametag();
         if (tn != null) {
             tn.dispose();

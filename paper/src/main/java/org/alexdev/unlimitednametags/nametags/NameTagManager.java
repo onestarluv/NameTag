@@ -139,6 +139,7 @@ public class NameTagManager implements UntNametagManagerPaper {
                     refreshHealthBarVisibility(previousHealthBars);
                     final long t = displayAnimationMonotonicTick.incrementAndGet();
                     nameTags.values().forEach(tags -> tags.forEach(tag -> {
+                        tag.restoreEndedHealthBars();
                         tag.tickDisplayAnimation(t);
                         tag.tickGlowAnimation(t);
                     }));
@@ -244,9 +245,7 @@ public class NameTagManager implements UntNametagManagerPaper {
                     final Player owner = plugin.getPlayerListener().getPlayer(ownerId);
                     if (owner != null) {
                         for (PaperNametagRow row : getPacketDisplays(owner)) {
-                            if (row.canPlayerSee(viewer)) {
-                                row.hideFromPlayerSilently(viewer);
-                            }
+                            ((PacketNameTag) row).hideForHealthBar(viewerId);
                         }
                     }
                 }
@@ -280,7 +279,9 @@ public class NameTagManager implements UntNametagManagerPaper {
             }
         }
         for (PaperNametagRow row : getPacketDisplays(owner)) {
-            row.showToPlayer(viewer);
+            if (!row.canPlayerSee(viewer)) {
+                row.showToPlayer(viewer);
+            }
         }
     }
 
