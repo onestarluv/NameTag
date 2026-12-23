@@ -34,6 +34,10 @@ public interface NametagPlatformBridge {
 
     boolean viewerSupportsTextDisplay(@NotNull UUID viewerId);
 
+    default boolean isHealthBarVisible(@NotNull UUID viewerId) {
+        return false;
+    }
+
     boolean isEligibleToShow(@NotNull UUID ownerId, @NotNull UUID viewerId, boolean visible, boolean viewerAlreadySeeing);
 
     @Nullable

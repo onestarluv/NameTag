@@ -133,8 +133,10 @@ public class NameTagManager implements UntNametagManagerPaper {
         tasks.forEach(MyScheduledTask::cancel);
         tasks.clear();
 
+        final Map<UUID, Set<?>> previousHealthBars = new ConcurrentHashMap<>();
         final MyScheduledTask displayAnimations = plugin.getTaskScheduler().runTaskTimerAsynchronously(
                 () -> {
+                    refreshHealthBarVisibility(previousHealthBars);
                     final long t = displayAnimationMonotonicTick.incrementAndGet();
                     nameTags.values().forEach(tags -> tags.forEach(tag -> {
                         tag.tickDisplayAnimation(t);
@@ -226,6 +228,59 @@ public class NameTagManager implements UntNametagManagerPaper {
                     obscuredInterval,
                     obscuredInterval);
             tasks.add(obscured);
+        }
+    }
+
+    private void refreshHealthBarVisibility(Map<UUID, Set<?>> previousHealthBars) {
+        previousHealthBars.keySet().removeIf(id -> Bukkit.getPlayer(id) == null);
+        for (Player viewer : Bukkit.getOnlinePlayers()) {
+            final UUID viewerId = viewer.getUniqueId();
+            final Set<?> targets = HealthBarVisibility.targets(viewer);
+            final Set<?> previous = targets.isEmpty()
+                    ? previousHealthBars.remove(viewerId)
+                    : previousHealthBars.put(viewerId, targets);
+            for (Object target : targets) {
+                if (target instanceof UUID ownerId) {
+                    final Player owner = plugin.getPlayerListener().getPlayer(ownerId);
+                    if (owner != null) {
+                        for (PaperNametagRow row : getPacketDisplays(owner)) {
+                            if (row.canPlayerSee(viewer)) {
+                                row.hideFromPlayerSilently(viewer);
+                            }
+                        }
+                    }
+                }
+            }
+            if (previous == null) {
+                continue;
+            }
+            for (Object target : previous) {
+                if (target instanceof UUID ownerId && !targets.contains(ownerId)) {
+                    restoreNametagAfterHealthBar(viewer, ownerId);
+                }
+            }
+        }
+    }
+
+    private void restoreNametagAfterHealthBar(Player viewer, UUID ownerId) {
+        final Player owner = plugin.getPlayerListener().getPlayer(ownerId);
+        if (owner == null || viewer.getWorld() != owner.getWorld()) {
+            return;
+        }
+        if (viewer.getUniqueId().equals(ownerId)) {
+            showToOwner(viewer);
+            return;
+        }
+        final Settings.Visibility visibility = plugin.getConfigManager().getSettings().getVisibility();
+        if (visibility.getThroughWallMode() == Settings.ThroughWallMode.HIDE) {
+            final double maxDistance = visibility.getThroughWallSettings().getMaxDistance();
+            if (viewer.getLocation().distanceSquared(owner.getLocation()) > maxDistance * maxDistance
+                    || !viewer.hasLineOfSight(owner)) {
+                return;
+            }
+        }
+        for (PaperNametagRow row : getPacketDisplays(owner)) {
+            row.showToPlayer(viewer);
         }
     }
 

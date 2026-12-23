@@ -453,7 +453,7 @@ public abstract class PacketNameTag implements AnimationPoseTarget, NametagPasse
      * @return {@code true} if a packet was sent
      */
     public synchronized boolean flushViewerMetadata(@NotNull final UUID viewerId, final boolean force) {
-        if (removed || blocked.contains(viewerId)) {
+        if (removed || blocked.contains(viewerId) || platform.isHealthBarVisible(viewerId)) {
             return false;
         }
 
@@ -792,6 +792,9 @@ public abstract class PacketNameTag implements AnimationPoseTarget, NametagPasse
 
     @NotNull
     private String showBlockReason(@NotNull UUID viewerId) {
+        if (platform.isHealthBarVisible(viewerId)) {
+            return "viewer is seeing a health bar for this owner";
+        }
         if (blocked.contains(viewerId)) {
             return "viewer is blocked for this nametag";
         }
@@ -809,6 +812,9 @@ public abstract class PacketNameTag implements AnimationPoseTarget, NametagPasse
             return;
         }
         this.visible = true;
+        if (platform.isHealthBarVisible(ownerId)) {
+            return;
+        }
         final User user = platform.resolveUser(ownerId);
         if (user == null) {
             return;
@@ -923,6 +929,9 @@ public abstract class PacketNameTag implements AnimationPoseTarget, NametagPasse
             return;
         }
         this.visible = true;
+        if (platform.isHealthBarVisible(viewerId)) {
+            return;
+        }
         final User user = platform.resolveUser(viewerId);
         if (user == null) {
             return;

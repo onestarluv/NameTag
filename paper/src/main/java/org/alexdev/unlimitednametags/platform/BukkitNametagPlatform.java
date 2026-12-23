@@ -6,6 +6,7 @@ import com.github.retrooper.packetevents.protocol.world.Location;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import org.alexdev.unlimitednametags.UnlimitedNameTags;
 import org.alexdev.unlimitednametags.hook.ViaVersionHook;
+import org.alexdev.unlimitednametags.nametags.HealthBarVisibility;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
@@ -88,6 +89,12 @@ public final class BukkitNametagPlatform implements NametagPlatformBridge {
             return configScale;
         }
         return (float) (attribute.getValue() * configScale);
+    }
+
+    @Override
+    public boolean isHealthBarVisible(@NotNull UUID viewerId) {
+        final Player viewer = plugin.getPlayerListener().getPlayer(viewerId);
+        return viewer != null && HealthBarVisibility.targets(viewer).contains(ownerId);
     }
 
     @Override
