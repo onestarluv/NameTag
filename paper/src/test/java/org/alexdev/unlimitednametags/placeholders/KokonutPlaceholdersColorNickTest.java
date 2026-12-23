@@ -65,8 +65,10 @@ class KokonutPlaceholdersColorNickTest {
 
     @Test
     void gradientUsesGradientTagAndColorsEachLetter() {
-        assertEquals("<gradient:#2D0000:#FF0000>핑퐁", mini("gradient11", "핑퐁"));
-        String codes = legacy("gradient11", "핑퐁");
+        NickColor gradient = new NickColor("gradient", "그라데이션", java.util.List.of(
+                net.kyori.adventure.text.format.TextColor.color(0x2D0000), net.kyori.adventure.text.format.TextColor.color(0xFF0000)));
+        assertEquals("<gradient:#2D0000:#FF0000>핑퐁", KokonutPlaceholders.ColorNicks.format(gradient, "핑퐁", false));
+        String codes = KokonutPlaceholders.ColorNicks.format(gradient, "핑퐁", true);
         assertTrue(codes.startsWith("§x§2§d§0§0§0§0핑§x"), codes);
         assertTrue(codes.endsWith("퐁"), codes);
     }
