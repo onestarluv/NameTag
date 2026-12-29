@@ -1,5 +1,6 @@
 package org.alexdev.unlimitednametags.commands;
 
+import kr.gomsv.kokonutCore.api.util.ServerNicknameUtil;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
@@ -164,11 +165,11 @@ public final class UntBrigadierCommands {
                 .requires(stack -> stack.getSender().hasPermission("unt.hide"))
                 .then(Commands.argument("target", KoreanCommandArguments.word())
                         .suggests((ctx, builder) -> {
-                            Bukkit.getOnlinePlayers().forEach(p -> builder.suggest(p.getName()));
+                            Bukkit.getOnlinePlayers().forEach(p -> builder.suggest(ServerNicknameUtil.displayName(p)));
                             return builder.buildFuture();
                         })
                         .executes(ctx -> {
-                            final Player target = Bukkit.getPlayerExact(StringArgumentType.getString(ctx, "target"));
+                            final Player target = ServerNicknameUtil.findOnline(StringArgumentType.getString(ctx, "target"));
                             if (target == null) {
                                 msg(plugin, ctx.getSource().getSender(), "<red>접속 중인 플레이어를 찾을 수 없습니다.</red>");
                                 return 0;
@@ -184,11 +185,11 @@ public final class UntBrigadierCommands {
                 .requires(stack -> stack.getSender().hasPermission("unt.show"))
                 .then(Commands.argument("target", KoreanCommandArguments.word())
                         .suggests((ctx, builder) -> {
-                            Bukkit.getOnlinePlayers().forEach(p -> builder.suggest(p.getName()));
+                            Bukkit.getOnlinePlayers().forEach(p -> builder.suggest(ServerNicknameUtil.displayName(p)));
                             return builder.buildFuture();
                         })
                         .executes(ctx -> {
-                            final Player target = Bukkit.getPlayerExact(StringArgumentType.getString(ctx, "target"));
+                            final Player target = ServerNicknameUtil.findOnline(StringArgumentType.getString(ctx, "target"));
                             if (target == null) {
                                 msg(plugin, ctx.getSource().getSender(), "<red>접속 중인 플레이어를 찾을 수 없습니다.</red>");
                                 return 0;
@@ -204,11 +205,11 @@ public final class UntBrigadierCommands {
                 .requires(stack -> stack.getSender().hasPermission("unt.refresh"))
                 .then(Commands.argument("target", KoreanCommandArguments.word())
                         .suggests((ctx, builder) -> {
-                            Bukkit.getOnlinePlayers().forEach(p -> builder.suggest(p.getName()));
+                            Bukkit.getOnlinePlayers().forEach(p -> builder.suggest(ServerNicknameUtil.displayName(p)));
                             return builder.buildFuture();
                         })
                         .executes(ctx -> {
-                            final Player target = Bukkit.getPlayerExact(StringArgumentType.getString(ctx, "target"));
+                            final Player target = ServerNicknameUtil.findOnline(StringArgumentType.getString(ctx, "target"));
                             if (target == null) {
                                 msg(plugin, ctx.getSource().getSender(), "<red>접속 중인 플레이어를 찾을 수 없습니다.</red>");
                                 return 0;
@@ -378,11 +379,11 @@ public final class UntBrigadierCommands {
                         .then(Commands.argument("target", KoreanCommandArguments.word())
                                 .requires(stack -> stack.getSender().hasPermission("unt.preferences.others"))
                                 .suggests((ctx, builder) -> {
-                                    Bukkit.getOnlinePlayers().forEach(player -> builder.suggest(player.getName()));
+                                    Bukkit.getOnlinePlayers().forEach(player -> builder.suggest(ServerNicknameUtil.displayName(player)));
                                     return builder.buildFuture();
                                 })
                                 .executes(ctx -> {
-                                    final Player target = Bukkit.getPlayerExact(
+                                    final Player target = ServerNicknameUtil.findOnline(
                                             StringArgumentType.getString(ctx, "target"));
                                     if (target == null) {
                                         msg(plugin, ctx.getSource().getSender(),
@@ -402,12 +403,12 @@ public final class UntBrigadierCommands {
                                 .then(Commands.argument("target", KoreanCommandArguments.word())
                                         .requires(stack -> stack.getSender().hasPermission("unt.preferences.others"))
                                         .suggests((ctx, builder) -> {
-                                            Bukkit.getOnlinePlayers().forEach(p -> builder.suggest(p.getName()));
+                                            Bukkit.getOnlinePlayers().forEach(p -> builder.suggest(ServerNicknameUtil.displayName(p)));
                                             return builder.buildFuture();
                                         })
                                         .executes(ctx -> {
                                             final boolean v = BoolArgumentType.getBool(ctx, "value");
-                                            final Player target = Bukkit.getPlayerExact(
+                                            final Player target = ServerNicknameUtil.findOnline(
                                                     StringArgumentType.getString(ctx, "target"));
                                             if (target == null) {
                                                 msg(plugin, ctx.getSource().getSender(),
@@ -425,12 +426,12 @@ public final class UntBrigadierCommands {
                                 .then(Commands.argument("target", KoreanCommandArguments.word())
                                         .requires(stack -> stack.getSender().hasPermission("unt.preferences.others"))
                                         .suggests((ctx, builder) -> {
-                                            Bukkit.getOnlinePlayers().forEach(p -> builder.suggest(p.getName()));
+                                            Bukkit.getOnlinePlayers().forEach(p -> builder.suggest(ServerNicknameUtil.displayName(p)));
                                             return builder.buildFuture();
                                         })
                                         .executes(ctx -> {
                                             final boolean v = BoolArgumentType.getBool(ctx, "value");
-                                            final Player target = Bukkit.getPlayerExact(
+                                            final Player target = ServerNicknameUtil.findOnline(
                                                     StringArgumentType.getString(ctx, "target"));
                                             if (target == null) {
                                                 msg(plugin, ctx.getSource().getSender(),
@@ -453,12 +454,12 @@ public final class UntBrigadierCommands {
                                 .then(Commands.argument("target", KoreanCommandArguments.word())
                                         .requires(stack -> stack.getSender().hasPermission("unt.preferences.others"))
                                         .suggests((ctx, builder) -> {
-                                            Bukkit.getOnlinePlayers().forEach(p -> builder.suggest(p.getName()));
+                                            Bukkit.getOnlinePlayers().forEach(p -> builder.suggest(ServerNicknameUtil.displayName(p)));
                                             return builder.buildFuture();
                                         })
                                         .executes(ctx -> {
                                             final boolean v = BoolArgumentType.getBool(ctx, "value");
-                                            final Player target = Bukkit.getPlayerExact(
+                                            final Player target = ServerNicknameUtil.findOnline(
                                                     StringArgumentType.getString(ctx, "target"));
                                             if (target == null) {
                                                 msg(plugin, ctx.getSource().getSender(),
@@ -643,7 +644,7 @@ public final class UntBrigadierCommands {
             @NotNull UnlimitedNameTags plugin) {
         return Commands.argument("target", KoreanCommandArguments.word())
                 .suggests((ctx, builder) -> {
-                    Bukkit.getOnlinePlayers().forEach(player -> builder.suggest(player.getName()));
+                    Bukkit.getOnlinePlayers().forEach(player -> builder.suggest(ServerNicknameUtil.displayName(player)));
                     return builder.buildFuture();
                 });
     }
@@ -736,7 +737,7 @@ public final class UntBrigadierCommands {
             boolean messageOnMissingSelf) {
         try {
             final String name = StringArgumentType.getString(ctx, "target");
-            return Bukkit.getPlayerExact(name);
+            return ServerNicknameUtil.findOnline(name);
         } catch (IllegalArgumentException ignored) {
             if (ctx.getSource().getSender() instanceof Player player) {
                 return player;
@@ -755,7 +756,7 @@ public final class UntBrigadierCommands {
             @NotNull UnlimitedNameTags plugin) {
         final CommandSender sender = ctx.getSource().getSender();
         final String name = StringArgumentType.getString(ctx, "target");
-        final Player target = Bukkit.getPlayerExact(name);
+        final Player target = ServerNicknameUtil.findOnline(name);
         if (target == null) {
             msg(plugin, sender, "<red>접속 중인 플레이어를 찾을 수 없습니다.</red>");
             return null;
